@@ -1,0 +1,37 @@
+server:
+  port: ${SERVER_PORT:8080}
+
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      server:
+        webflux:
+          routes:
+            - id: identity-service
+              uri: ${IDENTITY_SERVICE_URI:http://localhost:8081}
+              predicates:
+                - Path=/api/v1/auth/**,/api/v1/users/**
+            - id: workspace-service
+              uri: ${WORKSPACE_SERVICE_URI:http://localhost:8082}
+              predicates:
+                - Path=/api/v1/workspaces/**
+            - id: document-service
+              uri: ${DOCUMENT_SERVICE_URI:http://localhost:8083}
+              predicates:
+                - Path=/api/v1/documents/**
+            - id: workflow-service
+              uri: ${WORKFLOW_SERVICE_URI:http://localhost:8084}
+              predicates:
+                - Path=/api/v1/workflows/**
+            - id: ai-orchestrator
+              uri: ${AI_ORCHESTRATOR_URI:http://localhost:8085}
+              predicates:
+                - Path=/api/v1/ai/**,/api/v1/integrations/**
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,gateway

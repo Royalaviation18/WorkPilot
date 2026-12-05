@@ -1,0 +1,20 @@
+server:
+  port: ${SERVER_PORT:8087}
+
+spring:
+  application:
+    name: ai-execution-worker
+  threads:
+    virtual:
+      enabled: true
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    consumer:
+      group-id: ai-execution-worker-group
+      auto-offset-reset: earliest
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
