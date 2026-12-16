@@ -14,6 +14,12 @@ AI-powered Workflow & Knowledge Management Platform — built with **Java 21**, 
 docker compose up -d
 ```
 
+### Build & Test the Modular Monolith (`workpilot-api`)
+```bash
+cd backend
+mvn -pl workpilot-api -am test
+```
+
 ### Build All Modules (Services + Workers)
 ```bash
 cd backend
