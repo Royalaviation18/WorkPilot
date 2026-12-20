@@ -27,3 +27,12 @@ management:
   endpoint:
     health:
       show-details: when_authorized
+
+workpilot:
+  security:
+    jwt:
+      # Override JWT_SECRET in non-local environments (must be at least 32 characters for HS256)
+      secret: ${JWT_SECRET:workpilot-dev-only-jwt-secret-change-in-production-2026}
+      issuer: ${JWT_ISSUER:workpilot-api}
+      access-token-ttl: ${JWT_ACCESS_TTL:PT15M}
+      refresh-token-ttl: ${JWT_REFRESH_TTL:P7D}
