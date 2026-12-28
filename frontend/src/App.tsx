@@ -5,6 +5,7 @@ import { ProtectedRoute } from './components/ProtectedRoute';
 import { ToastProvider } from './components/ToastProvider';
 import { AuthPage } from './pages/AuthPage';
 import { DocumentsPage } from './pages/DocumentsPage';
+import { LandingPage } from './pages/LandingPage';
 import { MembersPage } from './pages/MembersPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { WorkspaceLayout } from './pages/WorkspaceLayout';
@@ -17,7 +18,7 @@ export function App() {
         <AuthProvider>
           <BrowserRouter>
             <Routes>
-              <Route path="/" element={<Navigate to="/workspaces" replace />} />
+              <Route path="/" element={<LandingPage />} />
               <Route path="/login" element={<AuthPage mode="login" />} />
               <Route path="/register" element={<AuthPage mode="register" />} />
 
