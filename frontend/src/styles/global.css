@@ -119,22 +119,54 @@ p {
   text-decoration: none;
 }
 
-.brand-badge {
-  width: 32px;
-  height: 32px;
-  border-radius: var(--radius-sm);
+.gather-mark {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
   background: var(--accent);
-  color: #fff;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
+  transform: rotate(-10deg);
+  transition: transform 0.2s ease;
 }
 
-.brand-badge-lg {
-  width: 44px;
-  height: 44px;
-  border-radius: var(--radius-md);
+.brand-link:hover .gather-mark {
+  transform: rotate(0deg);
+}
+
+.gather-mark-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--bg-canvas);
+  transform: translate(2px, -1px);
+}
+
+.gather-mark-md {
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+}
+
+.gather-mark-md .gather-mark-dot {
+  width: 7px;
+  height: 7px;
+  transform: translate(2.5px, -1.5px);
+}
+
+.gather-mark-lg {
+  width: 42px;
+  height: 42px;
+  border-radius: 11px;
   margin: 0 auto 0.75rem;
+}
+
+.gather-mark-lg .gather-mark-dot {
+  width: 10px;
+  height: 10px;
+  transform: translate(4px, -2.5px);
 }
 
 .sidebar-section {

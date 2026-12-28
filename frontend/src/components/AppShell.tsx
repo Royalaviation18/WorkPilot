@@ -3,6 +3,7 @@ import { Link, NavLink, useNavigate, useParams } from 'react-router-dom';
 import { FileText, Layers, LogOut, Menu, Shield, Users, X } from 'lucide-react';
 import { useAuth } from '../auth/AuthContext';
 import type { WorkspaceSummary } from '../types/api';
+import { BrandMark } from './BrandMark';
 
 interface AppShellProps {
   workspaces?: WorkspaceSummary[];
@@ -26,9 +27,7 @@ export function AppShell({ workspaces = [], activeWorkspace, children }: AppShel
       <aside className={`sidebar ${mobileMenuOpen ? 'sidebar-open' : ''}`}>
         <div className="sidebar-brand">
           <Link to="/workspaces" className="brand-link" onClick={() => setMobileMenuOpen(false)}>
-            <span className="brand-badge">
-              <Layers size={18} />
-            </span>
+            <BrandMark size="md" />
             <span>WorkPilot</span>
           </Link>
           <button

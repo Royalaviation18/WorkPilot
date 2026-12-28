@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight } from 'lucide-react';
 import { useAuth } from '../auth/AuthContext';
+import { BrandMark } from './BrandMark';
 
 export function PublicLayout({ children }: { children: ReactNode }) {
   const { user } = useAuth();
@@ -11,9 +12,7 @@ export function PublicLayout({ children }: { children: ReactNode }) {
       <header className="landing-nav">
         <div className="landing-container landing-nav-inner">
           <Link to="/" className="brand-link">
-            <span className="gather-mark" aria-hidden="true">
-              <span className="gather-mark-dot" />
-            </span>
+            <BrandMark />
             <span className="brand-wordmark">workpilot</span>
           </Link>
 

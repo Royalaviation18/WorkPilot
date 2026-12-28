@@ -30,30 +30,6 @@
   gap: 1rem;
 }
 
-.gather-mark {
-  width: 22px;
-  height: 22px;
-  border-radius: 6px;
-  background: var(--accent);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  transform: rotate(-10deg);
-  transition: transform 0.2s ease;
-}
-
-.brand-link:hover .gather-mark {
-  transform: rotate(0deg);
-}
-
-.gather-mark-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 999px;
-  background: var(--bg-canvas);
-  transform: translate(2px, -1px);
-}
-
 .brand-wordmark {
   font-weight: 650;
   font-size: 1.15rem;
