@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
-import { AlertCircle, Layers } from 'lucide-react';
+import { AlertCircle, ArrowLeft, Layers } from 'lucide-react';
 import { ApiClientError, getErrorMessage } from '../api/client';
 import { useAuth } from '../auth/AuthContext';
 import { useToast } from '../components/ToastProvider';
@@ -74,6 +74,10 @@ export function AuthPage({ mode }: AuthPageProps) {
   return (
     <div className="auth-shell">
       <div className="card auth-card">
+        <Link to="/" className="auth-back-link">
+          <ArrowLeft size={14} />
+          Back to home
+        </Link>
         <div className="auth-header">
           <div className="brand-badge brand-badge-lg">
             <Layers size={22} />
