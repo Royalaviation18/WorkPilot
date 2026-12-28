@@ -1,8 +1,9 @@
 import { useState, type FormEvent } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
-import { AlertCircle, ArrowLeft, Layers } from 'lucide-react';
+import { AlertCircle, ArrowLeft } from 'lucide-react';
 import { ApiClientError, getErrorMessage } from '../api/client';
 import { useAuth } from '../auth/AuthContext';
+import { BrandMark } from '../components/BrandMark';
 import { useToast } from '../components/ToastProvider';
 
 interface AuthPageProps {
@@ -79,9 +80,7 @@ export function AuthPage({ mode }: AuthPageProps) {
           Back to home
         </Link>
         <div className="auth-header">
-          <div className="brand-badge brand-badge-lg">
-            <Layers size={22} />
-          </div>
+          <BrandMark size="lg" />
           <h1>{isRegister ? 'Create your WorkPilot account' : 'Sign in to WorkPilot'}</h1>
           <p className="text-muted">
             {isRegister
