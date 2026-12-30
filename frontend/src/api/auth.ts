@@ -32,4 +32,18 @@ export const authApi = {
       signal,
     });
   },
+
+  updateProfile(fullName: string): Promise<UserProfile> {
+    return apiClient.requestJson<UserProfile>('/api/v1/users/me', {
+      method: 'PATCH',
+      body: JSON.stringify({ fullName }),
+    });
+  },
+
+  changePassword(currentPassword: string, newPassword: string): Promise<void> {
+    return apiClient.requestJson<void>('/api/v1/users/me/password', {
+      method: 'POST',
+      body: JSON.stringify({ currentPassword, newPassword }),
+    });
+  },
 };

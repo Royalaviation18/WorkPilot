@@ -1,9 +1,16 @@
 import { useState, type ReactNode } from 'react';
 import { Link, NavLink, useNavigate, useParams } from 'react-router-dom';
-import { BookOpen, FileText, Layers, LogOut, Menu, Shield, Users, X } from 'lucide-react';
-import { useAuth } from '../auth/AuthContext';
-import type { WorkspaceSummary } from '../types/api';
+import { BookOpen, FileText, Layers, Menu, ShieldCheck, Users, X } from 'lucide-react';
+import type { WorkspaceRole, WorkspaceSummary } from '../types/api';
 import { BrandMark } from './BrandMark';
+import { CustomSelect } from './CustomSelect';
+
+const ROLE_DESCRIPTIONS: Record<WorkspaceRole, string> = {
+  OWNER: 'Full workspace & member control',
+  ADMIN: 'Manage members & all documents',
+  MEMBER: 'Upload, index & manage own docs',
+  VIEWER: 'Read-only access to workspace',
+};
 
 interface AppShellProps {
   workspaces?: WorkspaceSummary[];
@@ -12,15 +19,9 @@ interface AppShellProps {
 }
 
 export function AppShell({ workspaces = [], activeWorkspace, children }: AppShellProps) {
-  const { user, logout } = useAuth();
   const navigate = useNavigate();
   const { workspaceId } = useParams();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-
-  const handleLogout = async () => {
-    await logout();
-    navigate('/login', { replace: true });
-  };
 
   return (
     <div className="app-shell">
@@ -45,25 +46,23 @@ export function AppShell({ workspaces = [], activeWorkspace, children }: AppShel
             <label htmlFor="workspace-switcher" className="sidebar-label">
               Workspace
             </label>
-            <select
+            <CustomSelect
               id="workspace-switcher"
-              className="input select-input"
               value={workspaceId ?? ''}
-              onChange={(event) => {
-                const nextId = event.target.value;
+              placeholder="Select a workspace…"
+              ariaLabel="Switch workspace"
+              options={workspaces.map((ws) => ({
+                value: ws.id,
+                label: ws.name,
+                meta: ws.role,
+              }))}
+              onChange={(nextId) => {
                 setMobileMenuOpen(false);
                 if (nextId) {
                   navigate(`/workspaces/${nextId}/documents`);
                 }
               }}
-            >
-              {!workspaceId && <option value="">Select a workspace…</option>}
-              {workspaces.map((ws) => (
-                <option key={ws.id} value={ws.id}>
-                  {ws.name} ({ws.role})
-                </option>
-              ))}
-            </select>
+            />
           </div>
         )}
 
@@ -108,32 +107,29 @@ export function AppShell({ workspaces = [], activeWorkspace, children }: AppShel
           )}
         </nav>
 
-        <div className="sidebar-footer">
-          {activeWorkspace && (
-            <div className="role-pill">
-              <Shield size={14} />
-              <span>Role: {activeWorkspace.role}</span>
-            </div>
-          )}
-          <div className="user-card">
-            <div className="user-avatar" aria-hidden="true">
-              {user?.fullName.slice(0, 1).toUpperCase() ?? 'U'}
-            </div>
-            <div className="user-meta">
-              <div className="user-name">{user?.fullName}</div>
-              <div className="user-email">{user?.email}</div>
-            </div>
-            <button
-              type="button"
-              className="icon-btn"
-              onClick={handleLogout}
-              title="Sign out"
-              aria-label="Sign out"
+        {activeWorkspace && (
+          <div className="sidebar-footer">
+            <Link
+              to={`/workspaces/${activeWorkspace.id}/members`}
+              className="workspace-role-card"
+              onClick={() => setMobileMenuOpen(false)}
+              title="View workspace members & permissions"
             >
-              <LogOut size={16} />
-            </button>
+              <div className="workspace-role-header">
+                <span className="workspace-role-label">
+                  <ShieldCheck size={14} className="text-accent" />
+                  <span>Your access</span>
+                </span>
+                <span className={`badge badge-role-${activeWorkspace.role.toLowerCase()}`}>
+                  {activeWorkspace.role}
+                </span>
+              </div>
+              <span className="workspace-role-desc">
+                {ROLE_DESCRIPTIONS[activeWorkspace.role]}
+              </span>
+            </Link>
           </div>
-        </div>
+        )}
       </aside>
 
       <div className="main-area">

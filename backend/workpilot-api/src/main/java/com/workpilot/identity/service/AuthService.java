@@ -2,9 +2,11 @@ package com.workpilot.identity.service;
 
 import com.workpilot.common.exception.ApiException;
 import com.workpilot.identity.api.dto.AuthResponse;
+import com.workpilot.identity.api.dto.ChangePasswordRequest;
 import com.workpilot.identity.api.dto.LoginRequest;
 import com.workpilot.identity.api.dto.RefreshTokenRequest;
 import com.workpilot.identity.api.dto.RegisterRequest;
+import com.workpilot.identity.api.dto.UpdateProfileRequest;
 import com.workpilot.identity.api.dto.UserProfileResponse;
 import com.workpilot.identity.config.JwtProperties;
 import com.workpilot.identity.domain.RefreshToken;
@@ -126,6 +128,31 @@ public class AuthService {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> ApiException.notFound("User not found"));
         return UserProfileResponse.from(user);
+    }
+
+    @Transactional
+    public UserProfileResponse updateProfile(UUID userId, UpdateProfileRequest request) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> ApiException.notFound("User not found"));
+        user.updateFullName(request.fullName().trim());
+        user = userRepository.save(user);
+        return UserProfileResponse.from(user);
+    }
+
+    @Transactional
+    public void changePassword(UUID userId, ChangePasswordRequest request) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> ApiException.notFound("User not found"));
+
+        if (!passwordEncoder.matches(request.currentPassword(), user.getPasswordHash())) {
+            throw ApiException.badRequest("Current password is incorrect");
+        }
+        if (passwordEncoder.matches(request.newPassword(), user.getPasswordHash())) {
+            throw ApiException.badRequest("New password must be different from your current password");
+        }
+
+        user.updatePasswordHash(passwordEncoder.encode(request.newPassword()));
+        userRepository.save(user);
     }
 
     private AuthResponse issueTokenPair(User user) {
