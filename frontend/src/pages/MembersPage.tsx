@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { AlertCircle, RefreshCw, Trash2, UserPlus, Users } from 'lucide-react';
+import { AlertCircle, LogOut, RefreshCw, UserMinus, UserPlus, Users } from 'lucide-react';
 import { ApiClientError, getErrorMessage } from '../api/client';
 import { workspacesApi } from '../api/workspaces';
 import { useAuth } from '../auth/AuthContext';
@@ -9,7 +9,7 @@ import { ConfirmDialog } from '../components/ConfirmDialog';
 import { CustomSelect, type SelectOption } from '../components/CustomSelect';
 import { useToast } from '../components/ToastProvider';
 import type { WorkspaceMember, WorkspaceRole } from '../types/api';
-import { formatDateTime, hasRoleAtLeast } from '../utils/format';
+import { formatDate, formatDateTime, getInitials, hasRoleAtLeast } from '../utils/format';
 import { useWorkspaceContext } from './WorkspaceLayout';
 
 const ROLE_OPTIONS: SelectOption<WorkspaceRole>[] = [
@@ -162,8 +162,10 @@ export function MembersPage() {
       <div className={isAdminOrOwner ? 'two-col-grid' : ''}>
         <section className="card">
           <div className="card-header">
-            <h2>Members</h2>
-            <span className="badge badge-neutral">{members.length}</span>
+            <div className="header-with-count">
+              <h2>Members</h2>
+              <span className="badge badge-neutral">{members.length}</span>
+            </div>
           </div>
 
           {loadError && (
@@ -184,67 +186,64 @@ export function MembersPage() {
               <p>No members found.</p>
             </div>
           ) : (
-            <div className="table-wrap">
-              <table className="data-table">
-                <thead>
-                  <tr>
-                    <th>Member</th>
-                    <th>Role</th>
-                    <th>Joined</th>
-                    <th className="text-right">Actions</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {members.map((member) => {
-                    const isSelf = member.userId === user?.id;
-                    const canEditRole =
-                      isAdminOrOwner && (isOwner || member.role !== 'OWNER');
-                    const canRemove = isSelf || (isAdminOrOwner && (isOwner || member.role !== 'OWNER'));
+            <div className="member-list">
+              {members.map((member) => {
+                const isSelf = member.userId === user?.id;
+                const canEditRole =
+                  isAdminOrOwner && (isOwner || member.role !== 'OWNER');
+                const canRemove =
+                  isSelf || (isAdminOrOwner && (isOwner || member.role !== 'OWNER'));
 
-                    return (
-                      <tr key={member.userId}>
-                        <td>
-                          <div className="member-cell">
-                            <strong>
-                              {member.fullName ?? 'Unknown user'} {isSelf && '(You)'}
-                            </strong>
-                            <span className="text-muted">{member.email ?? member.userId}</span>
-                          </div>
-                        </td>
-                        <td>
-                          {canEditRole ? (
-                            <CustomSelect
-                              size="sm"
-                              value={member.role}
-                              disabled={updatingUserId === member.userId}
-                              ariaLabel={`Role for ${member.email ?? member.userId}`}
-                              options={assignableRoles}
-                              onChange={(newRole) => handleRoleChange(member, newRole)}
-                            />
-                          ) : (
-                            <span className={`badge badge-role-${member.role.toLowerCase()}`}>
-                              {member.role}
-                            </span>
-                          )}
-                        </td>
-                        <td className="text-muted">{formatDateTime(member.joinedAt)}</td>
-                        <td className="text-right">
-                          {canRemove && (
-                            <button
-                              type="button"
-                              className="btn btn-danger-ghost btn-sm"
-                              onClick={() => setRemoveTarget(member)}
-                            >
-                              <Trash2 size={14} />
-                              {isSelf ? 'Leave' : 'Remove'}
-                            </button>
-                          )}
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
+                return (
+                  <div key={member.userId} className="member-row">
+                    <div className="member-identity">
+                      <div className="member-avatar" aria-hidden="true">
+                        {getInitials(member.fullName ?? member.email)}
+                      </div>
+                      <div className="member-info">
+                        <div className="member-name-row">
+                          <strong className="member-name">
+                            {member.fullName ?? 'Unknown user'}
+                          </strong>
+                          {isSelf && <span className="badge badge-neutral">You</span>}
+                        </div>
+                        <span className="member-sub" title={formatDateTime(member.joinedAt)}>
+                          {member.email ?? member.userId} · Joined {formatDate(member.joinedAt)}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="member-actions">
+                      {canEditRole ? (
+                        <CustomSelect
+                          size="sm"
+                          value={member.role}
+                          disabled={updatingUserId === member.userId}
+                          ariaLabel={`Role for ${member.email ?? member.userId}`}
+                          options={assignableRoles}
+                          onChange={(newRole) => handleRoleChange(member, newRole)}
+                        />
+                      ) : (
+                        <span className={`badge badge-role-${member.role.toLowerCase()}`}>
+                          {member.role}
+                        </span>
+                      )}
+
+                      {canRemove && (
+                        <button
+                          type="button"
+                          className="btn btn-danger-ghost btn-sm"
+                          onClick={() => setRemoveTarget(member)}
+                          title={isSelf ? 'Leave workspace' : 'Remove member'}
+                        >
+                          {isSelf ? <LogOut size={14} /> : <UserMinus size={14} />}
+                          {isSelf ? 'Leave' : 'Remove'}
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           )}
         </section>

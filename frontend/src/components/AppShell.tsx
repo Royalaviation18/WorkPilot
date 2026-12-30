@@ -1,9 +1,16 @@
 import { useState, type ReactNode } from 'react';
 import { Link, NavLink, useNavigate, useParams } from 'react-router-dom';
-import { BookOpen, FileText, Layers, Menu, Shield, Users, X } from 'lucide-react';
-import type { WorkspaceSummary } from '../types/api';
+import { BookOpen, FileText, Layers, Menu, ShieldCheck, Users, X } from 'lucide-react';
+import type { WorkspaceRole, WorkspaceSummary } from '../types/api';
 import { BrandMark } from './BrandMark';
 import { CustomSelect } from './CustomSelect';
+
+const ROLE_DESCRIPTIONS: Record<WorkspaceRole, string> = {
+  OWNER: 'Full workspace & member control',
+  ADMIN: 'Manage members & all documents',
+  MEMBER: 'Upload, index & manage own docs',
+  VIEWER: 'Read-only access to workspace',
+};
 
 interface AppShellProps {
   workspaces?: WorkspaceSummary[];
@@ -102,10 +109,25 @@ export function AppShell({ workspaces = [], activeWorkspace, children }: AppShel
 
         {activeWorkspace && (
           <div className="sidebar-footer">
-            <div className="role-pill">
-              <Shield size={14} />
-              <span>Role: {activeWorkspace.role}</span>
-            </div>
+            <Link
+              to={`/workspaces/${activeWorkspace.id}/members`}
+              className="workspace-role-card"
+              onClick={() => setMobileMenuOpen(false)}
+              title="View workspace members & permissions"
+            >
+              <div className="workspace-role-header">
+                <span className="workspace-role-label">
+                  <ShieldCheck size={14} className="text-accent" />
+                  <span>Your access</span>
+                </span>
+                <span className={`badge badge-role-${activeWorkspace.role.toLowerCase()}`}>
+                  {activeWorkspace.role}
+                </span>
+              </div>
+              <span className="workspace-role-desc">
+                {ROLE_DESCRIPTIONS[activeWorkspace.role]}
+              </span>
+            </Link>
           </div>
         )}
       </aside>
