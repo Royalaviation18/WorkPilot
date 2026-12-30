@@ -11,6 +11,7 @@ import { LandingPage } from './pages/LandingPage';
 import { MembersPage } from './pages/MembersPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { ProfilePage } from './pages/ProfilePage';
+import { WorkflowsPage } from './pages/WorkflowsPage';
 import { WorkspaceLayout } from './pages/WorkspaceLayout';
 import { WorkspacesPage } from './pages/WorkspacesPage';
 
@@ -55,6 +56,7 @@ export function App() {
                 <Route index element={<Navigate to="documents" replace />} />
                 <Route path="documents" element={<DocumentsPage />} />
                 <Route path="knowledge" element={<KnowledgePage />} />
+                <Route path="workflows" element={<WorkflowsPage />} />
                 <Route path="members" element={<MembersPage />} />
               </Route>
 
