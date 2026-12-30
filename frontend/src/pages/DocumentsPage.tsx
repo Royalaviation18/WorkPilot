@@ -4,12 +4,14 @@ import {
   Download,
   FileText,
   RefreshCw,
+  RotateCw,
   Search,
   Trash2,
   UploadCloud,
 } from 'lucide-react';
 import { getErrorMessage } from '../api/client';
 import { ALLOWED_DOCUMENT_EXTENSIONS, documentsApi, validateDocumentFile } from '../api/documents';
+import { knowledgeApi } from '../api/knowledge';
 import { useAuth } from '../auth/AuthContext';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { useToast } from '../components/ToastProvider';
@@ -30,6 +32,7 @@ export function DocumentsPage() {
   const [uploading, setUploading] = useState(false);
   const [dragActive, setDragActive] = useState(false);
   const [downloadingId, setDownloadingId] = useState<string | null>(null);
+  const [reindexingId, setReindexingId] = useState<string | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<DocumentItem | null>(null);
   const [deleting, setDeleting] = useState(false);
 
@@ -60,6 +63,27 @@ export function DocumentsPage() {
     loadDocuments(controller.signal);
     return () => controller.abort();
   }, [loadDocuments]);
+
+  const hasPendingIngestion = documents.some(
+    (doc) => doc.status === 'UPLOADED' || doc.status === 'PROCESSING'
+  );
+
+  useEffect(() => {
+    if (!hasPendingIngestion) return;
+    const controller = new AbortController();
+    const timer = window.setInterval(async () => {
+      try {
+        const fresh = await documentsApi.list(workspace.id, controller.signal);
+        setDocuments(fresh);
+      } catch {
+        // Keep silent during background polling; user can still click Refresh manually.
+      }
+    }, 2500);
+    return () => {
+      controller.abort();
+      window.clearInterval(timer);
+    };
+  }, [hasPendingIngestion, workspace.id]);
 
   const handleUploadFile = async (file: File | undefined) => {
     if (!file || uploading) return;
@@ -103,6 +127,19 @@ export function DocumentsPage() {
     }
   };
 
+  const handleReindex = async (doc: DocumentItem) => {
+    setReindexingId(doc.id);
+    try {
+      const updated = await knowledgeApi.reindex(workspace.id, doc.id);
+      setDocuments((prev) => prev.map((item) => (item.id === updated.id ? updated : item)));
+      notify('info', `Queued "${doc.originalFilename}" for indexing.`);
+    } catch (error) {
+      notify('error', getErrorMessage(error));
+    } finally {
+      setReindexingId(null);
+    }
+  };
+
   const handleConfirmDelete = async () => {
     if (!deleteTarget) return;
     setDeleting(true);
@@ -133,7 +170,7 @@ export function DocumentsPage() {
         <div>
           <h1>{workspace.name} — Documents</h1>
           <p className="text-muted">
-            Upload files to MinIO object storage and track workspace document ingestion state.
+            Upload files to RustFS S3 object storage and track background knowledge indexing.
           </p>
         </div>
         <button
@@ -249,13 +286,32 @@ export function DocumentsPage() {
                     <td className="text-muted">{doc.contentType}</td>
                     <td>{formatBytes(doc.sizeBytes)}</td>
                     <td>
-                      <span className={`badge badge-status-${doc.status.toLowerCase()}`}>
-                        {doc.status}
-                      </span>
+                      <div className="status-cell">
+                        <span className={`badge badge-status-${doc.status.toLowerCase()}`}>
+                          {doc.status}
+                        </span>
+                        {doc.status === 'FAILED' && doc.errorMessage && (
+                          <span className="status-error-hint" title={doc.errorMessage}>
+                            {doc.errorMessage}
+                          </span>
+                        )}
+                      </div>
                     </td>
                     <td className="text-muted">{formatDateTime(doc.createdAt)}</td>
                     <td className="text-right">
                       <div className="row-actions">
+                        {canUpload && (
+                          <button
+                            type="button"
+                            className="btn btn-secondary btn-sm"
+                            onClick={() => handleReindex(doc)}
+                            disabled={reindexingId === doc.id || doc.status === 'PROCESSING'}
+                            title="Extract text and re-index chunks"
+                          >
+                            <RotateCw size={14} className={reindexingId === doc.id ? 'spin' : ''} />
+                            {doc.status === 'INDEXED' ? 'Re-index' : 'Index'}
+                          </button>
+                        )}
                         <button
                           type="button"
                           className="btn btn-secondary btn-sm"
@@ -292,7 +348,7 @@ export function DocumentsPage() {
         title="Delete document?"
         description={
           deleteTarget
-            ? `This permanently deletes "${deleteTarget.originalFilename}" from both Postgres and MinIO object storage.`
+            ? `This permanently deletes "${deleteTarget.originalFilename}" from Postgres (including indexed chunks) and RustFS object storage.`
             : ''
         }
         confirmLabel="Delete document"

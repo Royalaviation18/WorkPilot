@@ -39,8 +39,14 @@ A living reference of what we have built step by step and the important engineer
 - **Stack:** **React 19 + TypeScript + Vite 7 + React Router 7**.
 - **Built UI:** Public landing & interactive Features pages, login/register flow, workspace switcher, document drag-and-drop manager (upload/filter/download/delete), member role management, unified `BrandMark` & favicon, and single-flight automatic JWT refresh in `api/client.ts`.
 
-### Next Planned — Knowledge & Document Ingestion (`knowledge`)
-- **Goal:** Listen to `DocumentUploadedEvent` asynchronously after commit, extract text from PDF/DOCX/TXT/MD, split into overlapping chunks, store chunks + `pgvector` embeddings in PostgreSQL, transition document status `UPLOADED → PROCESSING → INDEXED` (or `FAILED`), and add workspace search / optional AI Q&A + a **Knowledge** sidebar tab.
+### Step 6 — Knowledge & Document Ingestion (`knowledge`, `V5`)
+- **Table (`V5__create_knowledge_tables.sql`):** `knowledge.document_chunks` with `workspace_id`, `document_id` (`ON DELETE CASCADE`), `chunk_index`, `content`, `token_estimate`, `embedding vector` (`pgvector`), and generated GIN-indexed `search_vector tsvector`.
+- **Async Pipeline (`AsyncConfig`, `DocumentIngestionListener`, `KnowledgeIngestionService`):** Listens to `DocumentUploadedEvent` via `@TransactionalEventListener(phase = AFTER_COMMIT)` + `@Async("ingestionTaskExecutor")`, transitions `document.documents` `UPLOADED → PROCESSING → INDEXED` (or `FAILED` with error reason), extracts text via **PDFBox** (`.pdf`), **Apache POI** (`.docx`/`.doc`), and UTF-8 text readers (`.txt`/`.md`/`.csv`/`.json`), and splits text into overlapping chunks via `TextChunker`.
+- **Search, Q&A & Re-index (`KnowledgeController`, `KnowledgeQueryService`, `JdbcKnowledgeChunkRepository`):**
+  - `GET /api/v1/workspaces/{workspaceId}/knowledge/search` (`VIEWER+`) — PostgreSQL full-text (`websearch_to_tsquery` + `ts_rank_cd` + `ts_headline`) and hybrid `pgvector` cosine similarity when embeddings are configured.
+  - `POST /api/v1/workspaces/{workspaceId}/knowledge/ask` (`VIEWER+`) — retrieves cited chunks and synthesizes answers via Ollama / OpenAI-compatible endpoints (or extractive excerpt fallback when `LLM_PROVIDER=none`).
+  - `GET .../stats` & `POST .../documents/{documentId}/reindex` (`MEMBER+`).
+- **Frontend (`KnowledgePage.tsx`, `DocumentsPage.tsx`, `AppShell.tsx`):** Added **Knowledge** sidebar tab with passage search + Ask Workspace Q&A, live polling on `DocumentsPage` while ingestion runs, and one-click `Index` / `Re-index` actions.
 
 ---
 
@@ -75,4 +81,6 @@ A living reference of what we have built step by step and the important engineer
 - **`@PrePersist` / `@PreUpdate`:** JPA lifecycle hooks that run automatically right before inserting (`createdAt`/`updatedAt`) or updating (`updatedAt`) a row.
 - **`@Valid` / `@NotBlank`:** Jakarta Bean Validation triggers (`@Valid` runs checks on request DTOs; `@NotBlank` rejects `null`, `""`, or whitespace-only strings).
 - **`@AuthenticationPrincipal Jwt`:** Injects the verified JWT claims (such as `sub` user ID) directly into a controller method parameter.
-- **`@Async` & `@TransactionalEventListener(phase = AFTER_COMMIT)`** *(for `knowledge`)*: Runs an event listener on a background thread **only after** the triggering DB transaction has committed, avoiding race conditions.
+- **`@Async` & `@TransactionalEventListener(phase = AFTER_COMMIT)`:** Runs an event listener on a background thread (`ingestionTaskExecutor`) **only after** the triggering DB transaction has committed, avoiding race conditions.
+- **`NamedParameterJdbcTemplate`:** Spring JDBC helper used in `JdbcKnowledgeChunkRepository` for fast chunk batch inserts and native `pgvector` / `tsvector` queries without Hibernate type conflicts.
+- **`tsvector` & `ts_headline`:** PostgreSQL full-text search index column and snippet highlighter (`**match**`) used out-of-the-box alongside `pgvector`.
