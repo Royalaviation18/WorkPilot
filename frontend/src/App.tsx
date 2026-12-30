@@ -10,6 +10,7 @@ import { KnowledgePage } from './pages/KnowledgePage';
 import { LandingPage } from './pages/LandingPage';
 import { MembersPage } from './pages/MembersPage';
 import { NotFoundPage } from './pages/NotFoundPage';
+import { ProfilePage } from './pages/ProfilePage';
 import { WorkspaceLayout } from './pages/WorkspaceLayout';
 import { WorkspacesPage } from './pages/WorkspacesPage';
 
@@ -30,6 +31,15 @@ export function App() {
                 element={
                   <ProtectedRoute>
                     <WorkspacesPage />
+                  </ProtectedRoute>
+                }
+              />
+
+              <Route
+                path="/profile"
+                element={
+                  <ProtectedRoute>
+                    <ProfilePage />
                   </ProtectedRoute>
                 }
               />

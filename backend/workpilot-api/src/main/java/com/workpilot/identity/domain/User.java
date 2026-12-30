@@ -56,4 +56,12 @@ public class User extends BaseAuditEntity {
     public boolean isActive() {
         return this.status == UserStatus.ACTIVE;
     }
+
+    public void updateFullName(String fullName) {
+        this.fullName = fullName;
+    }
+
+    public void updatePasswordHash(String passwordHash) {
+        this.passwordHash = passwordHash;
+    }
 }

@@ -9,9 +9,12 @@ import static org.mockito.Mockito.when;
 
 import com.workpilot.common.exception.ApiException;
 import com.workpilot.identity.api.dto.AuthResponse;
+import com.workpilot.identity.api.dto.ChangePasswordRequest;
 import com.workpilot.identity.api.dto.LoginRequest;
 import com.workpilot.identity.api.dto.RefreshTokenRequest;
 import com.workpilot.identity.api.dto.RegisterRequest;
+import com.workpilot.identity.api.dto.UpdateProfileRequest;
+import com.workpilot.identity.api.dto.UserProfileResponse;
 import com.workpilot.identity.config.JwtProperties;
 import com.workpilot.identity.domain.RefreshToken;
 import com.workpilot.identity.domain.User;
@@ -146,5 +149,33 @@ class AuthServiceTest {
         assertThatThrownBy(() -> authService.refresh(new RefreshTokenRequest("raw-refresh-token")))
                 .isInstanceOf(ApiException.class)
                 .satisfies(ex -> assertThat(((ApiException) ex).getStatus()).isEqualTo(HttpStatus.UNAUTHORIZED));
+    }
+
+    @Test
+    void updateProfileTrimsAndPersistsFullName() {
+        UUID userId = UUID.randomUUID();
+        User user = new User("alice@example.com", "Alice", passwordEncoder.encode("CorrectPass123!"));
+        ReflectionTestUtils.setField(user, "id", userId);
+        when(userRepository.findById(userId)).thenReturn(Optional.of(user));
+        when(userRepository.save(any(User.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        UserProfileResponse response = authService.updateProfile(userId, new UpdateProfileRequest("  Alice Updated  "));
+
+        assertThat(response.fullName()).isEqualTo("Alice Updated");
+    }
+
+    @Test
+    void changePasswordVerifiesCurrentPasswordAndEncodesNewPassword() {
+        UUID userId = UUID.randomUUID();
+        User user = new User("alice@example.com", "Alice", passwordEncoder.encode("OldPass123!"));
+        when(userRepository.findById(userId)).thenReturn(Optional.of(user));
+        when(userRepository.save(any(User.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        assertThatThrownBy(() -> authService.changePassword(userId, new ChangePasswordRequest("WrongPass!", "NewPass123!")))
+                .isInstanceOf(ApiException.class)
+                .satisfies(ex -> assertThat(((ApiException) ex).getStatus()).isEqualTo(HttpStatus.BAD_REQUEST));
+
+        authService.changePassword(userId, new ChangePasswordRequest("OldPass123!", "NewPass123!"));
+        assertThat(passwordEncoder.matches("NewPass123!", user.getPasswordHash())).isTrue();
     }
 }

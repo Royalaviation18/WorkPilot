@@ -1,7 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { Link, NavLink, useNavigate, useParams } from 'react-router-dom';
-import { BookOpen, FileText, Layers, LogOut, Menu, Shield, Users, X } from 'lucide-react';
-import { useAuth } from '../auth/AuthContext';
+import { BookOpen, FileText, Layers, Menu, Shield, Users, X } from 'lucide-react';
 import type { WorkspaceSummary } from '../types/api';
 import { BrandMark } from './BrandMark';
 import { CustomSelect } from './CustomSelect';
@@ -13,15 +12,9 @@ interface AppShellProps {
 }
 
 export function AppShell({ workspaces = [], activeWorkspace, children }: AppShellProps) {
-  const { user, logout } = useAuth();
   const navigate = useNavigate();
   const { workspaceId } = useParams();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-
-  const handleLogout = async () => {
-    await logout();
-    navigate('/login', { replace: true });
-  };
 
   return (
     <div className="app-shell">
@@ -107,32 +100,14 @@ export function AppShell({ workspaces = [], activeWorkspace, children }: AppShel
           )}
         </nav>
 
-        <div className="sidebar-footer">
-          {activeWorkspace && (
+        {activeWorkspace && (
+          <div className="sidebar-footer">
             <div className="role-pill">
               <Shield size={14} />
               <span>Role: {activeWorkspace.role}</span>
             </div>
-          )}
-          <div className="user-card">
-            <div className="user-avatar" aria-hidden="true">
-              {user?.fullName.slice(0, 1).toUpperCase() ?? 'U'}
-            </div>
-            <div className="user-meta">
-              <div className="user-name">{user?.fullName}</div>
-              <div className="user-email">{user?.email}</div>
-            </div>
-            <button
-              type="button"
-              className="icon-btn"
-              onClick={handleLogout}
-              title="Sign out"
-              aria-label="Sign out"
-            >
-              <LogOut size={16} />
-            </button>
           </div>
-        </div>
+        )}
       </aside>
 
       <div className="main-area">

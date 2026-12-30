@@ -15,6 +15,7 @@ import {
 import { getErrorMessage } from '../api/client';
 import { documentsApi } from '../api/documents';
 import { knowledgeApi, parseSnippetSegments } from '../api/knowledge';
+import { AccountMenu } from '../components/AccountMenu';
 import { useToast } from '../components/ToastProvider';
 import type {
   KnowledgeAskResponse,
@@ -130,15 +131,18 @@ export function KnowledgePage() {
             Search inside your workspace documents and ask questions with source citations.
           </p>
         </div>
-        <button
-          type="button"
-          className="btn btn-secondary"
-          onClick={() => loadStats()}
-          disabled={statsLoading}
-        >
-          <RefreshCw size={15} className={statsLoading ? 'spin' : ''} />
-          Refresh
-        </button>
+        <div className="page-header-actions">
+          <button
+            type="button"
+            className="btn btn-secondary"
+            onClick={() => loadStats()}
+            disabled={statsLoading}
+          >
+            <RefreshCw size={15} className={statsLoading ? 'spin' : ''} />
+            Refresh
+          </button>
+          <AccountMenu />
+        </div>
       </div>
 
       {statsError && (

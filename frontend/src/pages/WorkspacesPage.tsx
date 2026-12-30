@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { AlertCircle, ArrowRight, FolderKanban, Plus, RefreshCw } from 'lucide-react';
 import { ApiClientError, getErrorMessage } from '../api/client';
 import { workspacesApi } from '../api/workspaces';
+import { AccountMenu } from '../components/AccountMenu';
 import { AppShell } from '../components/AppShell';
 import { useToast } from '../components/ToastProvider';
 import type { WorkspaceSummary } from '../types/api';
@@ -81,15 +82,18 @@ export function WorkspacesPage() {
             Select a tenant workspace to manage its documents and team access, or create a new one.
           </p>
         </div>
-        <button
-          type="button"
-          className="btn btn-secondary"
-          onClick={() => loadWorkspaces()}
-          disabled={loading}
-        >
-          <RefreshCw size={15} className={loading ? 'spin' : ''} />
-          Refresh
-        </button>
+        <div className="page-header-actions">
+          <button
+            type="button"
+            className="btn btn-secondary"
+            onClick={() => loadWorkspaces()}
+            disabled={loading}
+          >
+            <RefreshCw size={15} className={loading ? 'spin' : ''} />
+            Refresh
+          </button>
+          <AccountMenu />
+        </div>
       </div>
 
       <div className="two-col-grid">

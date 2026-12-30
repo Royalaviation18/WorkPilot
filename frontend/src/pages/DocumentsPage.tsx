@@ -13,6 +13,7 @@ import { getErrorMessage } from '../api/client';
 import { ALLOWED_DOCUMENT_EXTENSIONS, documentsApi, validateDocumentFile } from '../api/documents';
 import { knowledgeApi } from '../api/knowledge';
 import { useAuth } from '../auth/AuthContext';
+import { AccountMenu } from '../components/AccountMenu';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { useToast } from '../components/ToastProvider';
 import type { DocumentItem } from '../types/api';
@@ -173,15 +174,18 @@ export function DocumentsPage() {
             Upload files to RustFS S3 object storage and track background knowledge indexing.
           </p>
         </div>
-        <button
-          type="button"
-          className="btn btn-secondary"
-          onClick={() => loadDocuments()}
-          disabled={loading}
-        >
-          <RefreshCw size={15} className={loading ? 'spin' : ''} />
-          Refresh
-        </button>
+        <div className="page-header-actions">
+          <button
+            type="button"
+            className="btn btn-secondary"
+            onClick={() => loadDocuments()}
+            disabled={loading}
+          >
+            <RefreshCw size={15} className={loading ? 'spin' : ''} />
+            Refresh
+          </button>
+          <AccountMenu />
+        </div>
       </div>
 
       {canUpload ? (

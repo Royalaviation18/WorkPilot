@@ -4,6 +4,7 @@ import { AlertCircle, RefreshCw, Trash2, UserPlus, Users } from 'lucide-react';
 import { ApiClientError, getErrorMessage } from '../api/client';
 import { workspacesApi } from '../api/workspaces';
 import { useAuth } from '../auth/AuthContext';
+import { AccountMenu } from '../components/AccountMenu';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { CustomSelect, type SelectOption } from '../components/CustomSelect';
 import { useToast } from '../components/ToastProvider';
@@ -144,15 +145,18 @@ export function MembersPage() {
           <h1>{workspace.name} — Members &amp; Roles</h1>
           <p className="text-muted">Manage workspace access and role-based permissions.</p>
         </div>
-        <button
-          type="button"
-          className="btn btn-secondary"
-          onClick={() => loadMembers()}
-          disabled={loading}
-        >
-          <RefreshCw size={15} className={loading ? 'spin' : ''} />
-          Refresh
-        </button>
+        <div className="page-header-actions">
+          <button
+            type="button"
+            className="btn btn-secondary"
+            onClick={() => loadMembers()}
+            disabled={loading}
+          >
+            <RefreshCw size={15} className={loading ? 'spin' : ''} />
+            Refresh
+          </button>
+          <AccountMenu />
+        </div>
       </div>
 
       <div className={isAdminOrOwner ? 'two-col-grid' : ''}>
