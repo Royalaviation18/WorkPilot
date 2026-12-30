@@ -209,19 +209,6 @@
   max-width: 620px;
 }
 
-.features-eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  font-size: 0.8rem;
-  font-weight: 550;
-  color: var(--accent-text);
-  background: var(--bg-surface);
-  border: 1px solid var(--border-subtle);
-  padding: 0.28rem 0.65rem;
-  border-radius: 999px;
-}
-
 .features-hero-actions {
   display: flex;
   flex-direction: column;

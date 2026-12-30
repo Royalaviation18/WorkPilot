@@ -5,7 +5,6 @@ import {
   CheckCircle2,
   FileCheck2,
   KeyRound,
-  Layers,
   Shield,
   Sparkles,
   UploadCloud,
@@ -133,10 +132,6 @@ export function FeaturesPage() {
     <PublicLayout>
       <section className="features-hero animate-in delay-1">
         <div className="features-hero-copy">
-          <span className="features-eyebrow">
-            <Layers size={14} strokeWidth={1.6} />
-            WorkPilot Platform
-          </span>
           <h1 className="hero-title">
             Everything your team needs,
             <br />
