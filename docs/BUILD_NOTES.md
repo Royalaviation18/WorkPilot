@@ -48,6 +48,12 @@ A living reference of what we have built step by step and the important engineer
   - `GET .../stats` & `POST .../documents/{documentId}/reindex` (`MEMBER+`).
 - **Frontend (`KnowledgePage.tsx`, `DocumentsPage.tsx`, `AppShell.tsx`):** Added **Knowledge** sidebar tab with passage search + Ask Workspace Q&A, live polling on `DocumentsPage` while ingestion runs, and one-click `Index` / `Re-index` actions.
 
+### Step 7 — Workflows, Approvals & Audit Trail (`workflow`, `V6`)
+- **Tables (`V6__create_workflow_tables.sql`):** `workflow.workflow_definitions`, `workflow.workflow_definition_steps`, `workflow.workflow_runs`, `workflow.workflow_run_steps`, and `workflow.workflow_audit_logs`.
+- **Execution & Approval Engine (`WorkflowService`):** Supports ordered workflow steps (`KNOWLEDGE_SEARCH`, `APPROVAL`, `ACTION_LOG`), links optional workspace documents, pauses cleanly at `WAITING_APPROVAL` until an authorized member (`requiredRole`, e.g., `ADMIN+`) approves or rejects with a comment, and logs every state transition in `workflow_audit_logs`.
+- **Endpoints (`WorkflowController`):** `GET/POST/DELETE /api/v1/workspaces/{workspaceId}/workflows`, `POST .../workflows/{workflowId}/runs`, `GET .../runs`, `POST .../runs/{runId}/steps/{stepOrder}/decision`, and `POST .../runs/{runId}/cancel`.
+- **Frontend (`WorkflowsPage.tsx`, `ProfilePage.tsx`, `CustomSelect.tsx`, `AccountMenu.tsx`):** Added the **Workflows** sidebar tab (with a 1-click *Doc Review* preset builder, run modal, inline approvals, and audit log viewer), plus **Manage Profile** (`/profile`) and top-right avatar menu.
+
 ---
 
 ## 2. Important Terms & Concepts

@@ -116,3 +116,111 @@ export interface KnowledgeStatsResponse {
   embeddingProvider: string;
   chatProvider: string;
 }
+
+export type WorkflowStepType = 'KNOWLEDGE_SEARCH' | 'APPROVAL' | 'ACTION_LOG';
+
+export type WorkflowRunStatus =
+  | 'PENDING'
+  | 'RUNNING'
+  | 'WAITING_APPROVAL'
+  | 'COMPLETED'
+  | 'REJECTED'
+  | 'FAILED'
+  | 'CANCELLED';
+
+export type WorkflowStepStatus =
+  | 'PENDING'
+  | 'RUNNING'
+  | 'WAITING_APPROVAL'
+  | 'COMPLETED'
+  | 'REJECTED'
+  | 'FAILED'
+  | 'SKIPPED';
+
+export type ApprovalDecision = 'APPROVE' | 'REJECT';
+
+export interface WorkflowDefinitionStep {
+  id: string;
+  stepOrder: number;
+  name: string;
+  stepType: WorkflowStepType;
+  requiredRole: WorkspaceRole;
+  configPrompt: string | null;
+}
+
+export interface WorkflowDefinition {
+  id: string;
+  workspaceId: string;
+  name: string;
+  description: string | null;
+  createdBy: string;
+  active: boolean;
+  createdAt: string;
+  updatedAt: string;
+  steps: WorkflowDefinitionStep[];
+}
+
+export interface CreateWorkflowPayload {
+  name: string;
+  description?: string;
+  steps: {
+    name: string;
+    stepType: WorkflowStepType;
+    requiredRole?: WorkspaceRole;
+    configPrompt?: string;
+  }[];
+}
+
+export interface StartWorkflowRunPayload {
+  documentId?: string;
+  inputText?: string;
+}
+
+export interface StepDecisionPayload {
+  decision: ApprovalDecision;
+  comment?: string;
+}
+
+export interface WorkflowRunStep {
+  id: string;
+  stepOrder: number;
+  name: string;
+  stepType: WorkflowStepType;
+  requiredRole: WorkspaceRole;
+  configPrompt: string | null;
+  status: WorkflowStepStatus;
+  outputSummary: string | null;
+  actedBy: string | null;
+  actedByName: string | null;
+  actionComment: string | null;
+  startedAt: string | null;
+  completedAt: string | null;
+}
+
+export interface WorkflowAuditLog {
+  id: string;
+  stepOrder: number | null;
+  actorId: string;
+  actorName: string | null;
+  action: string;
+  details: string | null;
+  createdAt: string;
+}
+
+export interface WorkflowRun {
+  id: string;
+  workspaceId: string;
+  workflowId: string;
+  workflowName: string;
+  triggeredBy: string;
+  triggeredByName: string | null;
+  documentId: string | null;
+  inputText: string | null;
+  status: WorkflowRunStatus;
+  currentStepOrder: number;
+  startedAt: string | null;
+  completedAt: string | null;
+  createdAt: string;
+  steps: WorkflowRunStep[];
+  auditLogs: WorkflowAuditLog[];
+}
