@@ -14,10 +14,15 @@ describe('parseSnippetSegments', () => {
     ]);
   });
 
-  it('returns empty array for empty input and handles plain text without markers', () => {
+  it('highlights fallback query tokens when no ** markers are present', () => {
     expect(parseSnippetSegments('')).toEqual([]);
     expect(parseSnippetSegments('Plain text passage.')).toEqual([
       { text: 'Plain text passage.', highlighted: false },
+    ]);
+    expect(parseSnippetSegments('Backend Spring Boot developer', 'spring')).toEqual([
+      { text: 'Backend ', highlighted: false },
+      { text: 'Spring', highlighted: true },
+      { text: ' Boot developer', highlighted: false },
     ]);
   });
 });

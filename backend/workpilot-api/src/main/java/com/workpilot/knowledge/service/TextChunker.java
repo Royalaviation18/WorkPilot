@@ -47,6 +47,17 @@ public class TextChunker {
             }
 
             int nextStart = Math.max(start + 1, end - overlapChars);
+            if (nextStart > 0 && nextStart < cleaned.length()
+                    && !Character.isWhitespace(cleaned.charAt(nextStart - 1))
+                    && !Character.isWhitespace(cleaned.charAt(nextStart))) {
+                int wordEnd = nextStart;
+                while (wordEnd < end && !Character.isWhitespace(cleaned.charAt(wordEnd))) {
+                    wordEnd++;
+                }
+                if (wordEnd < end) {
+                    nextStart = wordEnd;
+                }
+            }
             while (nextStart < cleaned.length() && Character.isWhitespace(cleaned.charAt(nextStart))) {
                 nextStart++;
             }

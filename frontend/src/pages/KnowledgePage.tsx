@@ -3,7 +3,10 @@ import { Link } from 'react-router-dom';
 import {
   AlertCircle,
   BookOpen,
+  ChevronDown,
+  ChevronUp,
   Download,
+  FileCheck2,
   FileText,
   RefreshCw,
   Search,
@@ -33,10 +36,12 @@ export function KnowledgePage() {
 
   const [mode, setMode] = useState<QueryMode>('search');
   const [query, setQuery] = useState('');
+  const [submittedQuery, setSubmittedQuery] = useState('');
   const [searching, setSearching] = useState(false);
   const [queryError, setQueryError] = useState<string | null>(null);
   const [searchResult, setSearchResult] = useState<KnowledgeSearchResponse | null>(null);
   const [askResult, setAskResult] = useState<KnowledgeAskResponse | null>(null);
+  const [expandedChunks, setExpandedChunks] = useState<Record<string, boolean>>({});
   const [downloadingDocId, setDownloadingDocId] = useState<string | null>(null);
 
   const loadStats = useCallback(
@@ -62,6 +67,8 @@ export function KnowledgePage() {
     setSearchResult(null);
     setAskResult(null);
     setQueryError(null);
+    setSubmittedQuery('');
+    setExpandedChunks({});
     const controller = new AbortController();
     loadStats(controller.signal);
     return () => controller.abort();
@@ -77,6 +84,7 @@ export function KnowledgePage() {
 
     setSearching(true);
     setQueryError(null);
+    setExpandedChunks({});
     try {
       if (mode === 'search') {
         const result = await knowledgeApi.search(workspace.id, trimmed, 8);
@@ -87,6 +95,7 @@ export function KnowledgePage() {
         setAskResult(result);
         setSearchResult(null);
       }
+      setSubmittedQuery(trimmed);
     } catch (error) {
       setQueryError(getErrorMessage(error));
     } finally {
@@ -105,6 +114,10 @@ export function KnowledgePage() {
     }
   };
 
+  const toggleChunkExpanded = (chunkId: string) => {
+    setExpandedChunks((prev) => ({ ...prev, [chunkId]: !prev[chunkId] }));
+  };
+
   const hits = mode === 'search' ? searchResult?.hits ?? [] : askResult?.citations ?? [];
   const hasSubmitted = mode === 'search' ? searchResult !== null : askResult !== null;
 
@@ -114,7 +127,7 @@ export function KnowledgePage() {
         <div>
           <h1>{workspace.name} — Knowledge</h1>
           <p className="text-muted">
-            Search extracted document chunks and query indexed workspace knowledge.
+            Search inside your workspace documents and ask questions with source citations.
           </p>
         </div>
         <button
@@ -136,52 +149,36 @@ export function KnowledgePage() {
       )}
 
       {stats && (
-        <section className="stats-grid" aria-label="Workspace index summary">
-          <div className="card stat-card">
-            <span className="stat-label">Indexed Documents</span>
-            <strong className="stat-value">
-              {stats.indexedDocuments} / {stats.totalDocuments}
-            </strong>
-            {stats.processingDocuments > 0 && (
-              <span className="stat-hint">{stats.processingDocuments} processing…</span>
-            )}
+        <section className="card knowledge-summary-bar" aria-label="Searchable documents">
+          <div className="knowledge-summary-main">
+            <FileCheck2 size={18} className="text-accent" />
+            <div className="knowledge-summary-text">
+              <strong>
+                {stats.indexedDocuments} of {stats.totalDocuments}{' '}
+                {stats.totalDocuments === 1 ? 'document' : 'documents'} searchable
+              </strong>
+              {stats.processingDocuments > 0 && (
+                <span className="text-muted"> · {stats.processingDocuments} processing…</span>
+              )}
+              {stats.failedDocuments > 0 && (
+                <span className="text-danger"> · {stats.failedDocuments} failed</span>
+              )}
+            </div>
           </div>
-          <div className="card stat-card">
-            <span className="stat-label">Stored Chunks</span>
-            <strong className="stat-value">{stats.totalChunks}</strong>
-            <span className="stat-hint">
-              {stats.embeddedChunks > 0
-                ? `${stats.embeddedChunks} pgvector embedded`
-                : 'PostgreSQL full-text indexed'}
-            </span>
-          </div>
-          <div className="card stat-card">
-            <span className="stat-label">Search Engine</span>
-            <strong className="stat-value">
-              {stats.embeddingProvider === 'none' ? 'Full-Text' : `Hybrid (${stats.embeddingProvider})`}
-            </strong>
-            <span className="stat-hint">pgvector ready</span>
-          </div>
-          <div className="card stat-card">
-            <span className="stat-label">Q&amp;A Mode</span>
-            <strong className="stat-value">
-              {stats.chatProvider === 'none' ? 'Extractive' : stats.chatProvider}
-            </strong>
-            <span className="stat-hint">
-              {stats.chatProvider === 'none' ? 'Passage excerpts' : 'AI synthesized'}
-            </span>
-          </div>
+          <Link to={`/workspaces/${workspace.id}/documents`} className="btn btn-secondary btn-sm">
+            Manage documents
+          </Link>
         </section>
       )}
 
       {stats && stats.indexedDocuments === 0 && (
         <div className="alert alert-info">
           <span>
-            No documents are indexed in this workspace yet.{' '}
+            No documents are ready to search in this workspace yet.{' '}
             <Link to={`/workspaces/${workspace.id}/documents`}>
-              Upload or re-index a document
+              Upload or index a document
             </Link>{' '}
-            to populate searchable chunks.
+            to get started.
           </span>
         </div>
       )}
@@ -221,10 +218,16 @@ export function KnowledgePage() {
             type="search"
             className="input"
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(e) => {
+              const next = e.target.value;
+              setQuery(next);
+              if (queryError && next.trim().length >= 2) {
+                setQueryError(null);
+              }
+            }}
             placeholder={
               mode === 'search'
-                ? 'Search keywords across PDFs, Markdown, and docs (e.g. Spring Boot)…'
+                ? 'Search keywords across your PDFs, Word docs, and notes…'
                 : 'Ask a question about your workspace documents…'
             }
             aria-label={mode === 'search' ? 'Search workspace knowledge' : 'Ask workspace question'}
@@ -245,10 +248,7 @@ export function KnowledgePage() {
         {askResult && (
           <div className="knowledge-answer-card">
             <div className="knowledge-answer-header">
-              <strong>{askResult.aiGenerated ? 'Synthesized Answer' : 'Top Workspace Answer'}</strong>
-              <span className="badge badge-neutral">
-                {askResult.aiGenerated ? askResult.chatProvider : 'Extractive'}
-              </span>
+              <strong>{askResult.aiGenerated ? 'Answer' : 'Answer from your documents'}</strong>
             </div>
             <p className="knowledge-answer-body">{askResult.answer}</p>
           </div>
@@ -257,55 +257,75 @@ export function KnowledgePage() {
         {hasSubmitted && hits.length === 0 ? (
           <div className="empty-state">
             <BookOpen size={28} />
-            <p>No matching passages found in indexed documents for that query.</p>
+            <p>No matching passages found in your workspace documents for that query.</p>
           </div>
         ) : hits.length > 0 ? (
           <div className="hit-list">
             <div className="hit-list-meta">
               <span className="text-muted">
                 {hits.length} matching {hits.length === 1 ? 'passage' : 'passages'}
-                {searchResult ? ` · ${searchResult.searchMode}` : ''}
               </span>
             </div>
-            {hits.map((hit) => (
-              <article key={hit.chunkId} className="hit-card">
-                <div className="hit-header">
-                  <div className="file-cell">
-                    <FileText size={15} className="text-muted" />
-                    <span className="file-name">{hit.documentFilename}</span>
-                    <span className="badge badge-neutral">Chunk #{hit.chunkIndex + 1}</span>
-                    <span className="badge badge-neutral">{hit.matchType}</span>
+            {hits.map((hit) => {
+              const isExpanded = Boolean(expandedChunks[hit.chunkId]);
+              const canExpand = hit.content.length > (hit.snippet?.length ?? 0) + 12;
+              const displayedText = isExpanded ? hit.content : hit.snippet || hit.content;
+
+              return (
+                <article key={hit.chunkId} className="hit-card">
+                  <div className="hit-header">
+                    <div className="hit-source">
+                      <FileText size={15} className="text-muted hit-source-icon" />
+                      <span className="hit-filename" title={hit.documentFilename}>
+                        {hit.documentFilename}
+                      </span>
+                      <div className="hit-badges">
+                        <span className="badge badge-neutral">Passage {hit.chunkIndex + 1}</span>
+                      </div>
+                    </div>
+                    <div className="hit-actions">
+                      {canExpand && (
+                        <button
+                          type="button"
+                          className="btn btn-secondary btn-sm"
+                          onClick={() => toggleChunkExpanded(hit.chunkId)}
+                        >
+                          {isExpanded ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+                          {isExpanded ? 'Show less' : 'Show more'}
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        className="btn btn-secondary btn-sm"
+                        onClick={() => handleDownloadSource(hit)}
+                        disabled={downloadingDocId === hit.documentId}
+                      >
+                        <Download size={14} />
+                        {downloadingDocId === hit.documentId ? 'Downloading…' : 'Download'}
+                      </button>
+                    </div>
                   </div>
-                  <button
-                    type="button"
-                    className="btn btn-secondary btn-sm"
-                    onClick={() => handleDownloadSource(hit)}
-                    disabled={downloadingDocId === hit.documentId}
-                  >
-                    <Download size={14} />
-                    {downloadingDocId === hit.documentId ? 'Downloading…' : 'Download'}
-                  </button>
-                </div>
-                <p className="hit-snippet">
-                  {parseSnippetSegments(hit.snippet || hit.content).map((seg, idx) =>
-                    seg.highlighted ? (
-                      <mark key={idx} className="search-highlight">
-                        {seg.text}
-                      </mark>
-                    ) : (
-                      <span key={idx}>{seg.text}</span>
-                    )
-                  )}
-                </p>
-              </article>
-            ))}
+                  <p className="hit-snippet">
+                    {parseSnippetSegments(displayedText, submittedQuery).map((seg, idx) =>
+                      seg.highlighted ? (
+                        <mark key={idx} className="search-highlight">
+                          {seg.text}
+                        </mark>
+                      ) : (
+                        <span key={idx}>{seg.text}</span>
+                      )
+                    )}
+                  </p>
+                </article>
+              );
+            })}
           </div>
         ) : (
           !searching && (
             <div className="empty-state">
               <BookOpen size={28} />
               <p>
-                Search across extracted document chunks or switch to Ask Workspace to query with citations.
+                Search across your documents or switch to Ask Workspace to get cited answers.
               </p>
             </div>
           )
