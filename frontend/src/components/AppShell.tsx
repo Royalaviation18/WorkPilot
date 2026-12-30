@@ -4,6 +4,7 @@ import { BookOpen, FileText, Layers, LogOut, Menu, Shield, Users, X } from 'luci
 import { useAuth } from '../auth/AuthContext';
 import type { WorkspaceSummary } from '../types/api';
 import { BrandMark } from './BrandMark';
+import { CustomSelect } from './CustomSelect';
 
 interface AppShellProps {
   workspaces?: WorkspaceSummary[];
@@ -45,25 +46,23 @@ export function AppShell({ workspaces = [], activeWorkspace, children }: AppShel
             <label htmlFor="workspace-switcher" className="sidebar-label">
               Workspace
             </label>
-            <select
+            <CustomSelect
               id="workspace-switcher"
-              className="input select-input"
               value={workspaceId ?? ''}
-              onChange={(event) => {
-                const nextId = event.target.value;
+              placeholder="Select a workspace…"
+              ariaLabel="Switch workspace"
+              options={workspaces.map((ws) => ({
+                value: ws.id,
+                label: ws.name,
+                meta: ws.role,
+              }))}
+              onChange={(nextId) => {
                 setMobileMenuOpen(false);
                 if (nextId) {
                   navigate(`/workspaces/${nextId}/documents`);
                 }
               }}
-            >
-              {!workspaceId && <option value="">Select a workspace…</option>}
-              {workspaces.map((ws) => (
-                <option key={ws.id} value={ws.id}>
-                  {ws.name} ({ws.role})
-                </option>
-              ))}
-            </select>
+            />
           </div>
         )}
 

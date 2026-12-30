@@ -5,12 +5,18 @@ import { ApiClientError, getErrorMessage } from '../api/client';
 import { workspacesApi } from '../api/workspaces';
 import { useAuth } from '../auth/AuthContext';
 import { ConfirmDialog } from '../components/ConfirmDialog';
+import { CustomSelect, type SelectOption } from '../components/CustomSelect';
 import { useToast } from '../components/ToastProvider';
 import type { WorkspaceMember, WorkspaceRole } from '../types/api';
 import { formatDateTime, hasRoleAtLeast } from '../utils/format';
 import { useWorkspaceContext } from './WorkspaceLayout';
 
-const ALL_ROLES: WorkspaceRole[] = ['VIEWER', 'MEMBER', 'ADMIN', 'OWNER'];
+const ROLE_OPTIONS: SelectOption<WorkspaceRole>[] = [
+  { value: 'VIEWER', label: 'VIEWER', description: 'Read-only access to documents and knowledge' },
+  { value: 'MEMBER', label: 'MEMBER', description: 'Upload, index, and manage own documents' },
+  { value: 'ADMIN', label: 'ADMIN', description: 'Manage workspace members and all documents' },
+  { value: 'OWNER', label: 'OWNER', description: 'Full workspace ownership and permissions' },
+];
 
 export function MembersPage() {
   const { workspace } = useWorkspaceContext();
@@ -127,7 +133,9 @@ export function MembersPage() {
     }
   };
 
-  const assignableRoles = isOwner ? ALL_ROLES : ALL_ROLES.filter((role) => role !== 'OWNER');
+  const assignableRoles = isOwner
+    ? ROLE_OPTIONS
+    : ROLE_OPTIONS.filter((option) => option.value !== 'OWNER');
 
   return (
     <>
@@ -201,21 +209,14 @@ export function MembersPage() {
                         </td>
                         <td>
                           {canEditRole ? (
-                            <select
-                              className="input select-sm"
+                            <CustomSelect
+                              size="sm"
                               value={member.role}
                               disabled={updatingUserId === member.userId}
-                              aria-label={`Role for ${member.email ?? member.userId}`}
-                              onChange={(e) =>
-                                handleRoleChange(member, e.target.value as WorkspaceRole)
-                              }
-                            >
-                              {assignableRoles.map((role) => (
-                                <option key={role} value={role}>
-                                  {role}
-                                </option>
-                              ))}
-                            </select>
+                              ariaLabel={`Role for ${member.email ?? member.userId}`}
+                              options={assignableRoles}
+                              onChange={(newRole) => handleRoleChange(member, newRole)}
+                            />
                           ) : (
                             <span className={`badge badge-role-${member.role.toLowerCase()}`}>
                               {member.role}
@@ -274,19 +275,14 @@ export function MembersPage() {
 
               <div className="field">
                 <label htmlFor="invite-role">Role</label>
-                <select
+                <CustomSelect
                   id="invite-role"
-                  className="input"
                   value={inviteRole}
-                  onChange={(e) => setInviteRole(e.target.value as WorkspaceRole)}
+                  options={assignableRoles}
                   disabled={inviting}
-                >
-                  {assignableRoles.map((role) => (
-                    <option key={role} value={role}>
-                      {role}
-                    </option>
-                  ))}
-                </select>
+                  ariaLabel="Member role"
+                  onChange={(role) => setInviteRole(role)}
+                />
               </div>
 
               <button type="submit" className="btn btn-primary" disabled={inviting}>
