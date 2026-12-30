@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { Link, NavLink, useNavigate, useParams } from 'react-router-dom';
-import { FileText, Layers, LogOut, Menu, Shield, Users, X } from 'lucide-react';
+import { BookOpen, FileText, Layers, LogOut, Menu, Shield, Users, X } from 'lucide-react';
 import { useAuth } from '../auth/AuthContext';
 import type { WorkspaceSummary } from '../types/api';
 import { BrandMark } from './BrandMark';
@@ -87,6 +87,14 @@ export function AppShell({ workspaces = [], activeWorkspace, children }: AppShel
               >
                 <FileText size={17} />
                 <span>Documents</span>
+              </NavLink>
+              <NavLink
+                to={`/workspaces/${workspaceId}/knowledge`}
+                className={({ isActive }) => `nav-item ${isActive ? 'nav-item-active' : ''}`}
+                onClick={() => setMobileMenuOpen(false)}
+              >
+                <BookOpen size={17} />
+                <span>Knowledge</span>
               </NavLink>
               <NavLink
                 to={`/workspaces/${workspaceId}/members`}

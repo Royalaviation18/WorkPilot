@@ -78,3 +78,41 @@ export interface ProblemDetailBody {
   detail?: string;
   errors?: Record<string, string>;
 }
+
+export interface KnowledgeSearchHit {
+  chunkId: string;
+  documentId: string;
+  documentFilename: string;
+  chunkIndex: number;
+  content: string;
+  snippet: string;
+  score: number;
+  matchType: 'HYBRID' | 'VECTOR' | 'FULL_TEXT' | 'KEYWORD' | string;
+}
+
+export interface KnowledgeSearchResponse {
+  query: string;
+  searchMode: string;
+  totalHits: number;
+  hits: KnowledgeSearchHit[];
+}
+
+export interface KnowledgeAskResponse {
+  question: string;
+  answer: string;
+  aiGenerated: boolean;
+  chatProvider: string;
+  searchMode: string;
+  citations: KnowledgeSearchHit[];
+}
+
+export interface KnowledgeStatsResponse {
+  totalDocuments: number;
+  indexedDocuments: number;
+  processingDocuments: number;
+  failedDocuments: number;
+  totalChunks: number;
+  embeddedChunks: number;
+  embeddingProvider: string;
+  chatProvider: string;
+}

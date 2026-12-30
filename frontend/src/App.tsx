@@ -6,6 +6,7 @@ import { ToastProvider } from './components/ToastProvider';
 import { AuthPage } from './pages/AuthPage';
 import { DocumentsPage } from './pages/DocumentsPage';
 import { FeaturesPage } from './pages/FeaturesPage';
+import { KnowledgePage } from './pages/KnowledgePage';
 import { LandingPage } from './pages/LandingPage';
 import { MembersPage } from './pages/MembersPage';
 import { NotFoundPage } from './pages/NotFoundPage';
@@ -43,6 +44,7 @@ export function App() {
               >
                 <Route index element={<Navigate to="documents" replace />} />
                 <Route path="documents" element={<DocumentsPage />} />
+                <Route path="knowledge" element={<KnowledgePage />} />
                 <Route path="members" element={<MembersPage />} />
               </Route>
 
