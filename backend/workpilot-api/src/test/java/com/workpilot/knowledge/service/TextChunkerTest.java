@@ -44,5 +44,11 @@ class TextChunkerTest {
             assertThat(chunks.get(i).content().length()).isLessThanOrEqualTo(220);
         }
         assertThat(chunks.get(chunks.size() - 1).content()).contains("indexes them.");
+        for (int i = 1; i < chunks.size(); i++) {
+            String prev = chunks.get(i - 1).content();
+            String curr = chunks.get(i).content();
+            String firstWord = curr.split("\\s+", 2)[0];
+            assertThat(prev).contains(firstWord);
+        }
     }
 }

@@ -12,19 +12,40 @@ export interface SnippetSegment {
 }
 
 /**
- * Splits PostgreSQL ts_headline **match** markers safely into plain text segments for React rendering.
+ * Splits PostgreSQL ts_headline **match** markers safely into plain text segments,
+ * falling back to highlighting matching query tokens when ts_headline didn't emit markers.
  */
-export function parseSnippetSegments(snippet: string): SnippetSegment[] {
+export function parseSnippetSegments(snippet: string, fallbackQuery = ''): SnippetSegment[] {
   if (!snippet) return [];
-  const parts = snippet.split(/(\*\*[^*]+\*\*)/g);
-  return parts
+  if (snippet.includes('**')) {
+    const parts = snippet.split(/(\*\*[^*]+\*\*)/g);
+    return parts
+      .filter((part) => part.length > 0)
+      .map((part) => {
+        if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
+          return { text: part.slice(2, -2), highlighted: true };
+        }
+        return { text: part, highlighted: false };
+      });
+  }
+
+  const tokens = fallbackQuery
+    .trim()
+    .split(/\s+/)
+    .map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+    .filter((t) => t.length >= 2);
+  if (tokens.length === 0) {
+    return [{ text: snippet, highlighted: false }];
+  }
+
+  const regex = new RegExp(`(${tokens.join('|')})`, 'gi');
+  return snippet
+    .split(regex)
     .filter((part) => part.length > 0)
-    .map((part) => {
-      if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
-        return { text: part.slice(2, -2), highlighted: true };
-      }
-      return { text: part, highlighted: false };
-    });
+    .map((part, index) => ({
+      text: part,
+      highlighted: index % 2 === 1,
+    }));
 }
 
 export const knowledgeApi = {
