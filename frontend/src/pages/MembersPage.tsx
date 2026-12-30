@@ -159,143 +159,147 @@ export function MembersPage() {
         </div>
       </div>
 
-      <div className={isAdminOrOwner ? 'two-col-grid' : ''}>
-        <section className="card">
-          <div className="card-header">
-            <div className="header-with-count">
-              <h2>Members</h2>
-              <span className="badge badge-neutral">{members.length}</span>
+      {isAdminOrOwner && (
+        <section className="card invite-bar-card">
+          <div className="invite-bar-header">
+            <div>
+              <h2>Invite a teammate</h2>
+              <p className="text-muted">Add an existing WorkPilot account to this workspace by email.</p>
             </div>
           </div>
 
-          {loadError && (
+          {inviteError && (
             <div className="alert alert-error" role="alert">
               <AlertCircle size={17} />
-              <span>{loadError}</span>
+              <span>{inviteError}</span>
             </div>
           )}
 
-          {loading ? (
-            <div className="skeleton-list" aria-busy="true">
-              <div className="skeleton-row" />
-              <div className="skeleton-row" />
+          <form className="invite-inline-form" onSubmit={handleInvite} noValidate>
+            <div className="invite-email-field">
+              <input
+                id="invite-email"
+                type="email"
+                className={`input ${fieldErrors.email ? 'input-error' : ''}`}
+                value={inviteEmail}
+                onChange={(e) => {
+                  setInviteEmail(e.target.value);
+                  if (fieldErrors.email) setFieldErrors({});
+                }}
+                placeholder="teammate@example.com"
+                aria-label="Registered user email"
+                disabled={inviting}
+              />
+              {fieldErrors.email && <span className="field-error">{fieldErrors.email}</span>}
             </div>
-          ) : members.length === 0 ? (
-            <div className="empty-state">
-              <Users size={28} />
-              <p>No members found.</p>
-            </div>
-          ) : (
-            <div className="member-list">
-              {members.map((member) => {
-                const isSelf = member.userId === user?.id;
-                const canEditRole =
-                  isAdminOrOwner && (isOwner || member.role !== 'OWNER');
-                const canRemove =
-                  isSelf || (isAdminOrOwner && (isOwner || member.role !== 'OWNER'));
 
-                return (
-                  <div key={member.userId} className="member-row">
-                    <div className="member-identity">
-                      <div className="member-avatar" aria-hidden="true">
-                        {getInitials(member.fullName ?? member.email)}
-                      </div>
-                      <div className="member-info">
-                        <div className="member-name-row">
-                          <strong className="member-name">
-                            {member.fullName ?? 'Unknown user'}
-                          </strong>
-                          {isSelf && <span className="badge badge-neutral">You</span>}
-                        </div>
-                        <span className="member-sub" title={formatDateTime(member.joinedAt)}>
-                          {member.email ?? member.userId} · Joined {formatDate(member.joinedAt)}
-                        </span>
-                      </div>
+            <div className="invite-role-field">
+              <CustomSelect
+                id="invite-role"
+                value={inviteRole}
+                options={assignableRoles}
+                disabled={inviting}
+                ariaLabel="Member role"
+                onChange={(role) => setInviteRole(role)}
+              />
+            </div>
+
+            <button type="submit" className="btn btn-primary" disabled={inviting}>
+              <UserPlus size={16} />
+              {inviting ? 'Adding…' : 'Add Member'}
+            </button>
+          </form>
+        </section>
+      )}
+
+      <section className="card">
+        <div className="card-header">
+          <div className="header-with-count">
+            <h2>Members</h2>
+            <span className="badge badge-neutral">{members.length}</span>
+          </div>
+        </div>
+
+        {loadError && (
+          <div className="alert alert-error" role="alert">
+            <AlertCircle size={17} />
+            <span>{loadError}</span>
+          </div>
+        )}
+
+        {loading ? (
+          <div className="skeleton-list" aria-busy="true">
+            <div className="skeleton-row" />
+            <div className="skeleton-row" />
+          </div>
+        ) : members.length === 0 ? (
+          <div className="empty-state">
+            <Users size={28} />
+            <p>No members found.</p>
+          </div>
+        ) : (
+          <div className="member-directory">
+            {members.map((member) => {
+              const isSelf = member.userId === user?.id;
+              const canEditRole = isAdminOrOwner && (isOwner || member.role !== 'OWNER');
+              const canRemove =
+                isSelf || (isAdminOrOwner && (isOwner || member.role !== 'OWNER'));
+
+              return (
+                <div key={member.userId} className="member-directory-row">
+                  <div className="member-identity">
+                    <div className="member-avatar" aria-hidden="true">
+                      {getInitials(member.fullName ?? member.email)}
                     </div>
-
-                    <div className="member-actions">
-                      {canEditRole ? (
-                        <CustomSelect
-                          size="sm"
-                          value={member.role}
-                          disabled={updatingUserId === member.userId}
-                          ariaLabel={`Role for ${member.email ?? member.userId}`}
-                          options={assignableRoles}
-                          onChange={(newRole) => handleRoleChange(member, newRole)}
-                        />
-                      ) : (
-                        <span className={`badge badge-role-${member.role.toLowerCase()}`}>
-                          {member.role}
-                        </span>
-                      )}
-
-                      {canRemove && (
-                        <button
-                          type="button"
-                          className="btn btn-danger-ghost btn-sm"
-                          onClick={() => setRemoveTarget(member)}
-                          title={isSelf ? 'Leave workspace' : 'Remove member'}
-                        >
-                          {isSelf ? <LogOut size={14} /> : <UserMinus size={14} />}
-                          {isSelf ? 'Leave' : 'Remove'}
-                        </button>
-                      )}
+                    <div className="member-info">
+                      <div className="member-name-row">
+                        <strong className="member-name">
+                          {member.fullName ?? 'Unknown user'}
+                        </strong>
+                        {isSelf && <span className="badge badge-neutral">You</span>}
+                      </div>
+                      <span className="member-sub">{member.email ?? member.userId}</span>
                     </div>
                   </div>
-                );
-              })}
-            </div>
-          )}
-        </section>
 
-        {isAdminOrOwner && (
-          <section className="card">
-            <div className="card-header">
-              <h2>Add Member</h2>
-            </div>
+                  <div className="member-right">
+                    <span className="member-joined" title={formatDateTime(member.joinedAt)}>
+                      Joined {formatDate(member.joinedAt)}
+                    </span>
 
-            {inviteError && (
-              <div className="alert alert-error" role="alert">
-                <AlertCircle size={17} />
-                <span>{inviteError}</span>
-              </div>
-            )}
+                    {canEditRole ? (
+                      <CustomSelect
+                        size="sm"
+                        value={member.role}
+                        disabled={updatingUserId === member.userId}
+                        ariaLabel={`Role for ${member.email ?? member.userId}`}
+                        options={assignableRoles}
+                        onChange={(newRole) => handleRoleChange(member, newRole)}
+                      />
+                    ) : (
+                      <span className={`badge badge-role-${member.role.toLowerCase()}`}>
+                        {member.role}
+                      </span>
+                    )}
 
-            <form className="stack-form" onSubmit={handleInvite} noValidate>
-              <div className="field">
-                <label htmlFor="invite-email">Registered user email</label>
-                <input
-                  id="invite-email"
-                  type="email"
-                  className={`input ${fieldErrors.email ? 'input-error' : ''}`}
-                  value={inviteEmail}
-                  onChange={(e) => setInviteEmail(e.target.value)}
-                  placeholder="teammate@example.com"
-                  disabled={inviting}
-                />
-                {fieldErrors.email && <span className="field-error">{fieldErrors.email}</span>}
-              </div>
-
-              <div className="field">
-                <label htmlFor="invite-role">Role</label>
-                <CustomSelect
-                  id="invite-role"
-                  value={inviteRole}
-                  options={assignableRoles}
-                  disabled={inviting}
-                  ariaLabel="Member role"
-                  onChange={(role) => setInviteRole(role)}
-                />
-              </div>
-
-              <button type="submit" className="btn btn-primary" disabled={inviting}>
-                <UserPlus size={16} />
-                {inviting ? 'Adding…' : 'Add Member'}
-              </button>
-            </form>
-          </section>
+                    {canRemove && (
+                      <button
+                        type="button"
+                        className="btn btn-danger-ghost btn-sm"
+                        onClick={() => setRemoveTarget(member)}
+                        title={isSelf ? 'Leave workspace' : 'Remove member'}
+                      >
+                        {isSelf ? <LogOut size={14} /> : <UserMinus size={14} />}
+                        {isSelf ? 'Leave' : 'Remove'}
+                      </button>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
         )}
-      </div>
+      </section>
 
       <ConfirmDialog
         open={removeTarget !== null}
