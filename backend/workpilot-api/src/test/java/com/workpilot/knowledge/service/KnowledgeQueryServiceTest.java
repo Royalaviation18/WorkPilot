@@ -6,10 +6,13 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.workpilot.common.exception.ApiException;
+import com.workpilot.document.domain.Document;
 import com.workpilot.document.domain.DocumentStatus;
 import com.workpilot.document.repository.DocumentRepository;
 import com.workpilot.knowledge.ai.AnswerSynthesisClient;
 import com.workpilot.knowledge.ai.EmbeddingClient;
+import com.workpilot.knowledge.api.dto.DocumentPreviewResponse;
+import com.workpilot.knowledge.api.dto.DocumentPreviewResponse.ChunkPreview;
 import com.workpilot.knowledge.api.dto.KnowledgeAskResponse;
 import com.workpilot.knowledge.api.dto.KnowledgeSearchResponse;
 import com.workpilot.knowledge.api.dto.KnowledgeStatsResponse;
@@ -19,12 +22,14 @@ import com.workpilot.knowledge.repository.KnowledgeSearchHit;
 import com.workpilot.workspace.domain.WorkspaceRole;
 import com.workpilot.workspace.service.WorkspaceAccessService;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.test.util.ReflectionTestUtils;
 
 @ExtendWith(MockitoExtension.class)
 class KnowledgeQueryServiceTest {
@@ -167,5 +172,40 @@ class KnowledgeQueryServiceTest {
         assertThat(stats.totalDocuments()).isEqualTo(4L);
         assertThat(stats.indexedDocuments()).isEqualTo(3L);
         assertThat(stats.totalChunks()).isEqualTo(28L);
+    }
+
+    @Test
+    void getDocumentPreviewReturnsOrderedChunksForWorkspaceViewer() {
+        UUID workspaceId = UUID.randomUUID();
+        UUID documentId = UUID.randomUUID();
+        UUID userId = UUID.randomUUID();
+
+        Document doc = new Document(
+                workspaceId,
+                userId,
+                "spec.pdf",
+                "application/pdf",
+                2048L,
+                "a".repeat(64),
+                "workpilot-documents",
+                "key"
+        );
+        ReflectionTestUtils.setField(doc, "id", documentId);
+        doc.markIndexed();
+
+        List<ChunkPreview> chunks = List.of(
+                new ChunkPreview(UUID.randomUUID(), 0, "First passage", 4),
+                new ChunkPreview(UUID.randomUUID(), 1, "Second passage", 4)
+        );
+
+        when(documentRepository.findByIdAndWorkspaceId(documentId, workspaceId)).thenReturn(Optional.of(doc));
+        when(chunkStore.findChunksByDocument(workspaceId, documentId)).thenReturn(chunks);
+
+        DocumentPreviewResponse preview = service.getDocumentPreview(workspaceId, documentId, userId);
+
+        verify(workspaceAccessService).requireAccess(workspaceId, userId, WorkspaceRole.VIEWER);
+        assertThat(preview.originalFilename()).isEqualTo("spec.pdf");
+        assertThat(preview.chunks()).hasSize(2);
+        assertThat(preview.chunks().get(0).content()).isEqualTo("First passage");
     }
 }

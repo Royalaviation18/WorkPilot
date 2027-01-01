@@ -10,6 +10,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.workpilot.common.config.SecurityConfig;
 import com.workpilot.document.api.dto.DocumentResponse;
 import com.workpilot.document.domain.DocumentStatus;
+import com.workpilot.knowledge.api.dto.DocumentPreviewResponse;
+import com.workpilot.knowledge.api.dto.DocumentPreviewResponse.ChunkPreview;
 import com.workpilot.knowledge.api.dto.KnowledgeAskResponse;
 import com.workpilot.knowledge.api.dto.KnowledgeSearchResponse;
 import com.workpilot.knowledge.api.dto.KnowledgeStatsResponse;
@@ -84,6 +86,17 @@ class KnowledgeControllerTest {
         when(queryService.getStats(workspaceId, userId))
                 .thenReturn(new KnowledgeStatsResponse(2, 2, 0, 0, 12, 0, "none", "none"));
 
+        when(queryService.getDocumentPreview(workspaceId, documentId, userId))
+                .thenReturn(new DocumentPreviewResponse(
+                        documentId,
+                        "resume.pdf",
+                        "application/pdf",
+                        1024L,
+                        DocumentStatus.INDEXED,
+                        null,
+                        List.of(new ChunkPreview(chunkId, 0, "Java 21 and Spring Boot.", 6))
+                ));
+
         when(ingestionService.triggerReindex(workspaceId, documentId, userId))
                 .thenReturn(new DocumentResponse(
                         documentId,
@@ -119,6 +132,13 @@ class KnowledgeControllerTest {
                         .with(jwt().jwt(builder -> builder.subject(userId.toString()))))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.totalChunks").value(12));
+
+        mockMvc.perform(get("/api/v1/workspaces/{workspaceId}/knowledge/documents/{documentId}/preview",
+                        workspaceId, documentId)
+                        .with(jwt().jwt(builder -> builder.subject(userId.toString()))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.originalFilename").value("resume.pdf"))
+                .andExpect(jsonPath("$.chunks[0].content").value("Java 21 and Spring Boot."));
 
         mockMvc.perform(post("/api/v1/workspaces/{workspaceId}/knowledge/documents/{documentId}/reindex",
                         workspaceId, documentId)

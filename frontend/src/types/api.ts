@@ -117,6 +117,23 @@ export interface KnowledgeStatsResponse {
   chatProvider: string;
 }
 
+export interface DocumentChunkPreview {
+  id: string;
+  chunkIndex: number;
+  content: string;
+  tokenEstimate: number;
+}
+
+export interface DocumentPreviewResponse {
+  documentId: string;
+  originalFilename: string;
+  contentType: string;
+  sizeBytes: number;
+  status: DocumentStatus;
+  errorMessage: string | null;
+  chunks: DocumentChunkPreview[];
+}
+
 export type WorkflowStepType = 'KNOWLEDGE_SEARCH' | 'APPROVAL' | 'ACTION_LOG';
 
 export type WorkflowRunStatus =

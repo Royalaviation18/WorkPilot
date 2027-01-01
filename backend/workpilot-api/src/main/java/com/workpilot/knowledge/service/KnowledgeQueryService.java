@@ -1,10 +1,13 @@
 package com.workpilot.knowledge.service;
 
 import com.workpilot.common.exception.ApiException;
+import com.workpilot.document.domain.Document;
 import com.workpilot.document.domain.DocumentStatus;
 import com.workpilot.document.repository.DocumentRepository;
 import com.workpilot.knowledge.ai.AnswerSynthesisClient;
 import com.workpilot.knowledge.ai.EmbeddingClient;
+import com.workpilot.knowledge.api.dto.DocumentPreviewResponse;
+import com.workpilot.knowledge.api.dto.DocumentPreviewResponse.ChunkPreview;
 import com.workpilot.knowledge.api.dto.KnowledgeAskResponse;
 import com.workpilot.knowledge.api.dto.KnowledgeSearchResponse;
 import com.workpilot.knowledge.api.dto.KnowledgeStatsResponse;
@@ -114,6 +117,25 @@ public class KnowledgeQueryService {
                 embeddedChunks,
                 embeddingClient.providerName(),
                 answerSynthesisClient.providerName()
+        );
+    }
+
+    @Transactional(readOnly = true)
+    public DocumentPreviewResponse getDocumentPreview(UUID workspaceId, UUID documentId, UUID userId) {
+        workspaceAccessService.requireAccess(workspaceId, userId, WorkspaceRole.VIEWER);
+
+        Document document = documentRepository.findByIdAndWorkspaceId(documentId, workspaceId)
+                .orElseThrow(() -> ApiException.notFound("Document not found"));
+
+        List<ChunkPreview> chunks = chunkStore.findChunksByDocument(workspaceId, documentId);
+        return new DocumentPreviewResponse(
+                document.getId(),
+                document.getOriginalFilename(),
+                document.getContentType(),
+                document.getSizeBytes(),
+                document.getStatus(),
+                document.getErrorMessage(),
+                chunks
         );
     }
 
