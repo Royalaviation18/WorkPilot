@@ -1,5 +1,6 @@
 package com.workpilot.knowledge.repository;
 
+import com.workpilot.knowledge.api.dto.DocumentPreviewResponse.ChunkPreview;
 import java.sql.Types;
 import java.util.List;
 import java.util.UUID;
@@ -193,6 +194,30 @@ public class JdbcKnowledgeChunkRepository implements KnowledgeChunkStore {
                 .addValue("limit", limit);
 
         return jdbcTemplate.query(sql, params, HIT_ROW_MAPPER);
+    }
+
+    @Override
+    public List<ChunkPreview> findChunksByDocument(UUID workspaceId, UUID documentId) {
+        String sql = """
+                SELECT id, chunk_index, content, token_estimate
+                FROM knowledge.document_chunks
+                WHERE workspace_id = :workspaceId
+                  AND document_id = :documentId
+                ORDER BY chunk_index ASC
+                """;
+        MapSqlParameterSource params = new MapSqlParameterSource()
+                .addValue("workspaceId", workspaceId)
+                .addValue("documentId", documentId);
+        return jdbcTemplate.query(
+                sql,
+                params,
+                (rs, rowNum) -> new ChunkPreview(
+                        UUID.fromString(rs.getString("id")),
+                        rs.getInt("chunk_index"),
+                        rs.getString("content"),
+                        rs.getInt("token_estimate")
+                )
+        );
     }
 
     @Override

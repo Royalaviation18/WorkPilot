@@ -1,6 +1,7 @@
 package com.workpilot.knowledge.api;
 
 import com.workpilot.document.api.dto.DocumentResponse;
+import com.workpilot.knowledge.api.dto.DocumentPreviewResponse;
 import com.workpilot.knowledge.api.dto.KnowledgeAskRequest;
 import com.workpilot.knowledge.api.dto.KnowledgeAskResponse;
 import com.workpilot.knowledge.api.dto.KnowledgeSearchResponse;
@@ -66,6 +67,16 @@ public class KnowledgeController {
     ) {
         UUID userId = UUID.fromString(jwt.getSubject());
         return ResponseEntity.ok(queryService.getStats(workspaceId, userId));
+    }
+
+    @GetMapping("/documents/{documentId}/preview")
+    public ResponseEntity<DocumentPreviewResponse> previewDocument(
+            @AuthenticationPrincipal Jwt jwt,
+            @PathVariable UUID workspaceId,
+            @PathVariable UUID documentId
+    ) {
+        UUID userId = UUID.fromString(jwt.getSubject());
+        return ResponseEntity.ok(queryService.getDocumentPreview(workspaceId, documentId, userId));
     }
 
     @PostMapping("/documents/{documentId}/reindex")

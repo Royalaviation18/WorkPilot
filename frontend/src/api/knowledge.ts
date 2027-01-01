@@ -1,5 +1,6 @@
 import type {
   DocumentItem,
+  DocumentPreviewResponse,
   KnowledgeAskResponse,
   KnowledgeSearchResponse,
   KnowledgeStatsResponse,
@@ -89,6 +90,17 @@ export const knowledgeApi = {
     return apiClient.requestJson<DocumentItem>(
       `/api/v1/workspaces/${workspaceId}/knowledge/documents/${documentId}/reindex`,
       { method: 'POST' }
+    );
+  },
+
+  previewDocument(
+    workspaceId: string,
+    documentId: string,
+    signal?: AbortSignal
+  ): Promise<DocumentPreviewResponse> {
+    return apiClient.requestJson<DocumentPreviewResponse>(
+      `/api/v1/workspaces/${workspaceId}/knowledge/documents/${documentId}/preview`,
+      { method: 'GET', signal }
     );
   },
 };
