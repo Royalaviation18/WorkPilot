@@ -38,6 +38,15 @@ export function formatDate(iso: string): string {
   return new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' }).format(date);
 }
 
+export function formatFileTypeLabel(contentType: string, filename: string): string {
+  const dot = filename.lastIndexOf('.');
+  if (dot >= 0 && dot < filename.length - 1) {
+    return filename.slice(dot + 1).toUpperCase();
+  }
+  const slash = contentType.lastIndexOf('/');
+  return (slash >= 0 ? contentType.slice(slash + 1) : contentType).toUpperCase();
+}
+
 export function formatDateTime(iso: string): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return iso;
