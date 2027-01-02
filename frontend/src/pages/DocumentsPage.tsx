@@ -20,7 +20,13 @@ import { AccountMenu } from '../components/AccountMenu';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { useToast } from '../components/ToastProvider';
 import type { DocumentItem, DocumentPreviewResponse } from '../types/api';
-import { formatBytes, formatDateTime, hasRoleAtLeast } from '../utils/format';
+import {
+  formatBytes,
+  formatDate,
+  formatDateTime,
+  formatFileTypeLabel,
+  hasRoleAtLeast,
+} from '../utils/format';
 import { useWorkspaceContext } from './WorkspaceLayout';
 
 export function DocumentsPage() {
@@ -301,9 +307,7 @@ export function DocumentsPage() {
             <table className="data-table">
               <thead>
                 <tr>
-                  <th>Filename</th>
-                  <th>Type</th>
-                  <th>Size</th>
+                  <th>Document</th>
                   <th>Status</th>
                   <th>Uploaded</th>
                   <th className="text-right">Actions</th>
@@ -313,15 +317,19 @@ export function DocumentsPage() {
                 {filteredDocuments.map((doc) => (
                   <tr key={doc.id}>
                     <td>
-                      <div className="file-cell">
-                        <FileText size={16} className="text-muted" />
-                        <span className="file-name" title={doc.originalFilename}>
-                          {doc.originalFilename}
-                        </span>
+                      <div className="doc-cell">
+                        <FileText size={16} className="text-muted doc-cell-icon" />
+                        <div className="doc-cell-meta">
+                          <span className="file-name" title={doc.originalFilename}>
+                            {doc.originalFilename}
+                          </span>
+                          <span className="doc-cell-sub" title={doc.contentType}>
+                            {formatFileTypeLabel(doc.contentType, doc.originalFilename)} ·{' '}
+                            {formatBytes(doc.sizeBytes)}
+                          </span>
+                        </div>
                       </div>
                     </td>
-                    <td className="text-muted">{doc.contentType}</td>
-                    <td>{formatBytes(doc.sizeBytes)}</td>
                     <td>
                       <div className="status-cell">
                         <span className={`badge badge-status-${doc.status.toLowerCase()}`}>
@@ -334,7 +342,9 @@ export function DocumentsPage() {
                         )}
                       </div>
                     </td>
-                    <td className="text-muted">{formatDateTime(doc.createdAt)}</td>
+                    <td className="text-muted nowrap-cell" title={formatDateTime(doc.createdAt)}>
+                      {formatDate(doc.createdAt)}
+                    </td>
                     <td className="text-right">
                       <div className="row-actions">
                         <button

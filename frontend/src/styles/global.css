@@ -727,6 +727,8 @@ p {
   padding: 0.58rem 0.95rem;
   border-radius: var(--radius-sm);
   border: 1px solid transparent;
+  white-space: nowrap;
+  flex-shrink: 0;
   font: inherit;
   font-size: 0.9rem;
   font-weight: 550;
@@ -982,11 +984,49 @@ p {
   color: var(--text-muted);
 }
 
+.data-table th.text-right,
+.data-table td.text-right {
+  text-align: right;
+}
+
+.data-table th:last-child,
+.data-table td:last-child {
+  padding-right: 0;
+}
+
 .file-cell {
   display: flex;
   align-items: center;
   gap: 0.5rem;
   max-width: 280px;
+}
+
+.doc-cell {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 0;
+  max-width: 300px;
+}
+
+.doc-cell-icon {
+  flex-shrink: 0;
+}
+
+.doc-cell-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.doc-cell-sub {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.nowrap-cell {
+  white-space: nowrap;
 }
 
 .file-name {
@@ -1335,6 +1375,7 @@ p {
 .row-actions {
   display: inline-flex;
   align-items: center;
+  justify-content: flex-end;
   gap: 0.35rem;
 }
 
